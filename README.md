@@ -200,3 +200,89 @@ All training-serving consistency checks passed.
 The verification results are saved in
 `dairy-things/serving_verification.txt` for reproducibility
 and reflective diary evidence.
+
+## Docker Compose
+
+### Configuration
+
+Ensure that the `.env` file contains a database password:
+
+```dotenv
+DB_PASSWORD=your_password_here
+```
+
+### Build and start the services
+
+```bash
+docker compose up -d --build
+```
+
+Check that all services are running:
+
+```bash
+docker compose ps
+curl localhost:8888/health
+```
+
+### Check stored predictions
+
+View the latest 10 predictions and their model versions:
+
+```bash
+docker compose exec db psql -U credit_risk -d credit_risk -c "SELECT * FROM predictions ORDER BY id DESC LIMIT 10;"
+```
+
+Check the total number of stored predictions:
+
+```bash
+docker compose exec db psql -U credit_risk -d credit_risk -c "SELECT count(*) FROM predictions;"
+```
+
+### Stop the services
+
+```bash
+docker compose down
+```
+
+Stored predictions persist between container restarts through
+the named database volume.
+
+## Monitoring
+
+### Access the monitoring services
+
+- Grafana: http://localhost:3000
+- Prometheus: http://localhost:9090
+- API metrics: http://localhost:8888/metrics
+
+The dashboard monitors prediction throughput, latency and
+the distribution of requested loan amounts.
+
+### Generate realistic traffic
+
+Ensure that the Compose services are running and the local
+virtual environment is activated.
+
+Run a quick traffic test:
+
+```bash
+python3 -u monitoring/traffic.py --rate 2 --duration 10
+```
+
+Run the realistic load test and save the results:
+
+```bash
+python3 -u monitoring/traffic.py --rate 5 --duration 60 2>&1 | tee dairy-things/traffic_results.txt
+```
+
+This submits 300 loan applications at a target rate of five
+requests per second over one minute.
+
+Applications are reproducibly sampled from the test vintage
+using the configured random seed.
+
+The script records successful and failed requests, throughput,
+mean latency, p50 latency and p95 latency.
+
+The Grafana dashboard displays server-side metrics, while the
+traffic script measures end-to-end HTTP latency.
