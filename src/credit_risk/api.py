@@ -7,13 +7,15 @@ import joblib
 import pandas as pd
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, ConfigDict
 
 from credit_risk.config import load_config
 from credit_risk.features import build_features, FEATURES, FEAT_NUM, FEAT_CAT
 from credit_risk.logging_setup import setup_logging
 from credit_risk.db import save_prediction
+from credit_risk.metrics import INPUTS, LATENCY, PREDICTIONS
 
 load_dotenv()
 setup_logging(os.environ.get("LOG_LEVEL", "INFO"))
@@ -113,39 +115,51 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/metrics")
+def metrics():
+
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
 @app.post("/predict")
 def predict(application: LoanApplication):
 
-    # Convert the application into a DataFrame.
-    df = pd.DataFrame([application.model_dump()])
+    with LATENCY.time():
 
-    # Match the data types used during training.
-    numeric_columns = FEAT_NUM + [
-        "fico_range_low",
-        "fico_range_high"
-    ]
+        # Convert the application into a DataFrame.
+        df = pd.DataFrame([application.model_dump()])
 
-    df[numeric_columns] = df[numeric_columns].astype("float32")
+        # Match the data types used during training.
+        numeric_columns = FEAT_NUM + [
+            "fico_range_low",
+            "fico_range_high"
+        ]
 
-    df["issue_d"] = pd.to_datetime(df["issue_d"])
-    df["earliest_cr_line"] = pd.to_datetime(df["earliest_cr_line"])
+        df[numeric_columns] = df[numeric_columns].astype("float32")
 
-    for c in FEAT_CAT:
-        df[c] = df[c].str.strip().astype("category")
+        df["issue_d"] = pd.to_datetime(df["issue_d"])
+        df["earliest_cr_line"] = pd.to_datetime(df["earliest_cr_line"])
 
-    # Apply the same feature transformations as training.
-    X = build_features(df)
+        for c in FEAT_CAT:
+            df[c] = df[c].str.strip().astype("category")
 
-    # Generate the raw probability of default.
-    p_raw = model.predict_proba(X)[:, 1]
+        # Apply the same feature transformations as training.
+        X = build_features(df)
 
-    # Apply the fitted isotonic calibrator.
-    pd_ = float(calibrator.predict(p_raw)[0])
+        # Generate the raw probability of default.
+        p_raw = model.predict_proba(X)[:, 1]
 
-    # Apply the approval cut-off determined during training.
-    decision = "approve" if pd_ <= pd_cutoff else "decline"
+        # Apply the fitted isotonic calibrator.
+        pd_ = float(calibrator.predict(p_raw)[0])
 
-    logger.info( "PD=%.4f | Cut-off=%.4f | Decision=%s", pd_, pd_cutoff, decision)
+        # Apply the approval cut-off determined during training.
+        decision = "approve" if pd_ <= pd_cutoff else "decline"
 
-    save_prediction(application.loan_amnt, pd_, pd_cutoff, decision, MODEL_VERSION)
+        logger.info("PD=%.4f | Cut-off=%.4f | Decision=%s", pd_, pd_cutoff, decision)
+
+        save_prediction(application.loan_amnt, pd_, pd_cutoff, decision, MODEL_VERSION)
+
+    PREDICTIONS.inc()
+    INPUTS.observe(application.loan_amnt)
+
     return {"probability_of_default": pd_, "pd_cutoff": float(pd_cutoff), "decision": decision}

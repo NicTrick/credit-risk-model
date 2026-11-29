@@ -1,3 +1,6 @@
+include:
+   - monitoring/compose.yaml
+
 services:
   db:
     image: postgres:18
@@ -16,12 +19,12 @@ services:
 
   api:
     build: .
-    image: cr-model:0.2
+    image: cr-model:0.3
     container_name: cr-api
     ports:
       - "8888:8888"
     environment:
-      MODEL_VERSION: "0.2"
+      MODEL_VERSION: "0.3"
       DATABASE_URL: postgresql://credit_risk:${DB_PASSWORD}@db:5432/credit_risk
     depends_on:
       db:

@@ -1,0 +1,19 @@
+Sending 300 requests
+Target rate: 5.0 requests/s
+Duration: 60 seconds
+Submitted 50/300 requests
+Submitted 100/300 requests
+Submitted 150/300 requests
+Submitted 200/300 requests
+Submitted 250/300 requests
+Submitted 300/300 requests
+
+--- Traffic test results ---
+Total requests: 300
+Successful: 300
+Failed: 0
+Elapsed time: 59.85 seconds
+Throughput: 5.01 requests/s
+Mean latency: 37.31 ms
+p50 latency: 35.28 ms
+p95 latency: 44.11 ms
