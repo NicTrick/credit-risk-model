@@ -1,3 +1,4 @@
+UNIT TEST FOR QUIRK 2 / TRAP 1
 (.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ pytest -v
 ===================================================================== test session starts =====================================================================
 platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/nicamilleri/projects/Enterprise-Diary/credit_risk_vintages/.venv/bin/python3
@@ -17,3 +18,42 @@ tests/test_features.py::test_feature_whitelist PASSED                           
 tests/test_model.py::test_training_smoke_and_determinism PASSED                                                                                         [100%]
 
 ====================================================================== 8 passed in 0.30s ======================================================================
+
+FRESH-TEST
+(.venv) nicamilleri@LAPTOP-2RL2IC96:/tmp/fresh-test$ pytest
+===================================================================== test session starts =====================================================================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/fresh-test
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9
+collected 8 items                                                                                                                                             
+
+tests/test_data.py .                                                                                                                                    [ 12%]
+tests/test_decide.py .                                                                                                                                  [ 25%]
+tests/test_features.py .....                                                                                                                            [ 87%]
+tests/test_model.py .                                                                                                                                   [100%]
+
+====================================================================== 8 passed in 0.24s ======================================================================
+(.venv) nicamilleri@LAPTOP-2RL2IC96:/tmp/fresh-test$ cr-train
+2026-11-29 16:23:40,090 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-11-29 16:23:45,722 INFO credit_risk.data: Generated outcome labels for 1534750 loans
+2026-11-29 16:23:46,661 INFO credit_risk.train: 57 features; whitelist hash: ca950881a399
+2026-11-29 16:23:46,680 INFO credit_risk.train: Train: 262992 | Validation: 120791 | Test: 162236 | Stream: 988585
+2026-11-29 16:23:46,693 INFO credit_risk.model: Training LightGBM on 262992 samples with 57 features
+2026-11-29 16:23:54,530 INFO credit_risk.model: LightGBM training completed
+2026-11-29 16:24:07,538 INFO credit_risk.calibrate: Calibration completed using 120791 validation loans
+2026-11-29 16:24:07,538 INFO credit_risk.calibrate: Model training took 7.85s
+2026-11-29 16:24:07,592 INFO credit_risk.train: Raw test scores: {'AUC': 0.6973387677544077, 'Gini': 0.39467753550881546, 'predicted ÷ realised': np.float64(0.910964962447784)}
+2026-11-29 16:24:07,593 INFO credit_risk.train: Calibrated test scores: {'AUC': 0.6971897482934301, 'Gini': 0.3943794965868601, 'predicted ÷ realised': np.float64(0.9884414278495477)}
+2026-11-29 16:24:07,613 INFO credit_risk.train: Incumbent sub-grade AUC: 0.681
+2026-11-29 16:24:07,875 INFO credit_risk.decide: Loss given default: 0.498
+2026-11-29 16:24:07,875 INFO credit_risk.decide: Average loan lifetime: 2.09 years
+2026-11-29 16:24:07,875 INFO credit_risk.decide: Selected PD cut-off: 0.249
+2026-11-29 16:24:07,876 INFO credit_risk.decide: Validation curve optimal approval share: 84.6%
+2026-11-29 16:24:07,876 INFO credit_risk.decide: Actual validation approval share: 88.4%
+2026-11-29 16:24:07,890 INFO credit_risk.train: Operating point:
+                              loans  approved share  default rate  expected loss $m (PD × LGD × amount)  realised principal loss $m  profit $m
+approve all (LC's book)    162236.0        1.000000      0.147088                            144.200563                  152.104568  23.336901
+model: PD ≤ 24.9%          145342.0        0.895868      0.125834                            112.148422                  114.609200  33.918095
+LC sub-grade, same volume  145342.0        0.895868      0.129061                            119.004578                  115.472145  27.220532
+2026-11-29 16:24:07,900 INFO credit_risk.model: Model saved in models/model.joblib
