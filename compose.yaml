@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: credit_risk
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: credit_risk
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "credit_risk", "-d", "credit_risk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    image: cr-model:0.2
+    container_name: cr-api
+    ports:
+      - "8888:8888"
+    environment:
+      MODEL_VERSION: "0.2"
+      DATABASE_URL: postgresql://credit_risk:${DB_PASSWORD}@db:5432/credit_risk
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

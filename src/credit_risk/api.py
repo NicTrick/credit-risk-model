@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict
 from credit_risk.config import load_config
 from credit_risk.features import build_features, FEATURES, FEAT_NUM, FEAT_CAT
 from credit_risk.logging_setup import setup_logging
-
+from credit_risk.db import save_prediction
 
 load_dotenv()
 setup_logging(os.environ.get("LOG_LEVEL", "INFO"))
@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 config = load_config()
 MODEL_PATH = os.environ.get("MODEL_PATH", config["MODEL_PATH"])
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "dev")
 artifact = joblib.load(MODEL_PATH)
 
 model = artifact["model"]
@@ -146,4 +147,5 @@ def predict(application: LoanApplication):
 
     logger.info( "PD=%.4f | Cut-off=%.4f | Decision=%s", pd_, pd_cutoff, decision)
 
+    save_prediction(application.loan_amnt, pd_, pd_cutoff, decision, MODEL_VERSION)
     return {"probability_of_default": pd_, "pd_cutoff": float(pd_cutoff), "decision": decision}
