@@ -1,0 +1,19 @@
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ pytest -v
+===================================================================== test session starts =====================================================================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/nicamilleri/projects/Enterprise-Diary/credit_risk_vintages/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/nicamilleri/projects/Enterprise-Diary/credit_risk_vintages
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9
+collected 8 items                                                                                                                                             
+
+tests/test_data.py::test_missing_columns PASSED                                                                                                         [ 12%]
+tests/test_decide.py::test_loan_profit PASSED                                                                                                           [ 25%]
+tests/test_features.py::test_fico_calculation PASSED                                                                                                    [ 37%]
+tests/test_features.py::test_loan_to_income PASSED                                                                                                      [ 50%]
+tests/test_features.py::test_dti_sentinels PASSED                                                                                                       [ 62%]
+tests/test_features.py::test_features_do_not_modify_input PASSED                                                                                        [ 75%]
+tests/test_features.py::test_feature_whitelist PASSED                                                                                                   [ 87%]
+tests/test_model.py::test_training_smoke_and_determinism PASSED                                                                                         [100%]
+
+====================================================================== 8 passed in 0.30s ======================================================================

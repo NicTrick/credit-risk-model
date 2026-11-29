@@ -1,0 +1,23 @@
+SEED: 3217
+DATA_DIR: "data"
+MODEL_PATH: "models/model.joblib"
+KAGGLE_HANDLE: "wordsforthewise/lending-club"
+N_JOBS: 1                               # LightGBM / scikit-learn threads (raise it on your own laptop)
+TERM: "36 months"                       # the product modelled here; 60-month loans are task E3
+
+SNAPSHOT: "2019-04-01"                  # the extract: the last payment in the file is dated March 2019 (Section 1)
+TRAIN_START: "2013-01-01"               # train: vintages 2013–2014 (bureau fields complete from 2013)
+TRAIN_END: "2015-01-01"
+VALID_END: "2015-07-01"                 # validation (calibration, cut-off): vintages Jan–Jun 2015
+TEST_END: "2016-01-01"                  # test, the frozen CI holdout: Jul–Dec 2015, matured before the snapshot
+STREAM_END: "2019-01-01"                # production stream: vintages 2016–2018, outcomes still arriving
+REFIT_DATE: "2017-07-01"                # Trap 2: a committee refits the model with what it could see that day
+
+CHARGEOFF_LAG_M: 5                      # months from the last payment to charge-off (approximation for rewinding the clock)
+EPD_MONTHS: 12                          # early-performance proxy: stopped paying within the first 12 months
+COST_OF_FUNDS: 0.04                     # a year, on the average balance outstanding (assumption — task C3)
+SERVICING_FEE: 0.01                     # share of every payment collected (assumption — task C3)
+GATE_MIN_AUC: 0.68                      # CI gate on the frozen holdout (placeholder for the credit committee's number)
+CALIBRATION_BAND: [0.90, 1.10]          # predicted ÷ realised defaults on the holdout must fall inside
+EPD_ALERT: 1.15                         # early warning on observed ÷ expected early defaults (placeholder for the committee)
+SIM_FICO_FLOOR: 700                     # Trap 3: a stricter incumbent policy, simulated on the approved loans

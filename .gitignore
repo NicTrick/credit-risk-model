@@ -1,0 +1,27 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python-generated files
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+kaggle.json
+
+# Datasets
+data/raw/
+data/processed/
+
+# Generated artefacts
+models/
+logs/
+*.log
+
+# Build files
+build/
+dist/
