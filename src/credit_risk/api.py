@@ -112,7 +112,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/decision")
+@app.post("/predict")
 def predict(application: LoanApplication):
 
     # Convert the application into a DataFrame.

@@ -57,3 +57,9 @@ approve all (LC's book)    162236.0        1.000000      0.147088               
 model: PD ≤ 24.9%          145342.0        0.895868      0.125834                            112.148422                  114.609200  33.918095
 LC sub-grade, same volume  145342.0        0.895868      0.129061                            119.004578                  115.472145  27.220532
 2026-11-29 16:24:07,900 INFO credit_risk.model: Model saved in models/model.joblib
+
+IMAGE SIZE
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ docker images cr-model:0.1
+                                                                                                                                           i Info →   U  In Use
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+cr-model:0.1   b98325a17db1       1.77GB          517MB    U   

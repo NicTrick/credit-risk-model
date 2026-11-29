@@ -35,3 +35,168 @@ cr-train
 ```
 
 The LendingClub dataset is retrieved through KaggleHub when needed. The trained model is saved to `models/model.joblib` by default. Shared settings are in `config/config.yaml`; machine-specific settings go in `.env`.
+
+
+## Run the API locally
+
+Start the API:
+
+```bash
+uvicorn credit_risk.api:app --port 8888
+```
+
+Check that the API is running:
+
+```bash
+curl localhost:8888/health
+```
+
+The interactive API documentation and `/predict` endpoint can be accessed at http://localhost:8888/docs.
+
+### Request a prediction
+
+Send an example loan application to the `/predict` endpoint:
+
+```bash
+curl -X POST http://localhost:8888/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "loan_amnt": 10000,
+    "annual_inc": 60000,
+    "dti": 15.0,
+    "fico_range_low": 700,
+    "fico_range_high": 704,
+    "issue_d": "2015-08-01",
+    "earliest_cr_line": "2005-01-01",
+    "inq_last_6mths": 1,
+    "delinq_2yrs": 0,
+    "mths_since_last_delinq": null,
+    "mths_since_last_record": null,
+    "open_acc": 10,
+    "pub_rec": 0,
+    "revol_bal": 5000,
+    "revol_util": 30.0,
+    "total_acc": 20,
+    "acc_now_delinq": 0,
+    "tot_coll_amt": 0,
+    "tot_cur_bal": 25000,
+    "total_rev_hi_lim": 20000,
+    "acc_open_past_24mths": 3,
+    "avg_cur_bal": 2500,
+    "bc_open_to_buy": 10000,
+    "bc_util": 25.0,
+    "chargeoff_within_12_mths": 0,
+    "collections_12_mths_ex_med": 0,
+    "delinq_amnt": 0,
+    "mo_sin_old_il_acct": 100,
+    "mo_sin_old_rev_tl_op": 120,
+    "mo_sin_rcnt_rev_tl_op": 12,
+    "mo_sin_rcnt_tl": 6,
+    "mort_acc": 1,
+    "mths_since_recent_bc": 12,
+    "mths_since_recent_inq": 4,
+    "mths_since_last_major_derog": null,
+    "num_accts_ever_120_pd": 0,
+    "num_actv_bc_tl": 3,
+    "num_actv_rev_tl": 5,
+    "num_bc_sats": 4,
+    "num_bc_tl": 6,
+    "num_il_tl": 4,
+    "num_op_rev_tl": 7,
+    "num_rev_accts": 12,
+    "num_rev_tl_bal_gt_0": 5,
+    "num_sats": 10,
+    "num_tl_90g_dpd_24m": 0,
+    "num_tl_op_past_12m": 2,
+    "pct_tl_nvr_dlq": 100,
+    "percent_bc_gt_75": 0,
+    "pub_rec_bankruptcies": 0,
+    "tax_liens": 0,
+    "tot_hi_cred_lim": 50000,
+    "total_bal_ex_mort": 15000,
+    "total_bc_limit": 15000,
+    "total_il_high_credit_limit": 20000,
+    "emp_length": "10+ years",
+    "home_ownership": "RENT",
+    "purpose": "debt_consolidation"
+  }'
+```
+
+The API returns the calibrated probability of default, the PD cut-off and the resulting approval or decline predict.
+
+## Docker
+
+### Build the image
+
+```bash
+docker build -t credit-risk:0.1 .
+```
+
+The image installs the pinned dependencies, copies the project and data, and trains the model during the build.
+
+### Run the container
+
+```bash
+docker run -d --name credit-risk-api -p 8888:8888 credit-risk:0.1
+```
+
+### Check the API
+
+```bash
+docker ps
+curl localhost:8888/health
+```
+
+Predictions can be requested through http://localhost:8888/docs.
+
+### View logs
+
+```bash
+docker logs credit-risk-api
+```
+
+### Stop and remove the container
+
+```bash
+docker stop credit-risk-api
+docker rm credit-risk-api
+```
+
+## Training-serving consistency
+
+Both the training pipeline and the API use the same
+`build_features()` function to prevent training-serving skew.
+
+To verify this, a script is provided which reproducibly selects
+10 loans from the test vintage and compares the predictions
+generated locally with those returned by the containerised API.
+
+### Run the verification
+
+Ensure that the local virtual environment is activated,
+the model has been trained locally, and the Docker container
+is running on port 8888.
+
+From the project root, run:
+
+```bash
+python3 -u dairy-things/verify_serving.py 2>&1 | tee dairy-things/serving_verification.txt
+```
+
+The script compares:
+
+- Calibrated probability of default.
+- Probability of default cut-off.
+- Approval or decline decision.
+
+Numerical comparisons use an absolute tolerance of 1e-8.
+
+If all checks pass, the script outputs:
+
+```text
+All training-serving consistency checks passed.
+```
+
+The verification results are saved in
+`dairy-things/serving_verification.txt` for reproducibility
+and reflective diary evidence.

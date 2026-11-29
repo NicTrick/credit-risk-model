@@ -1,0 +1,71 @@
+Loan 1
+Local PD:   0.1180722892
+API PD:     0.1180722892
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 2
+Local PD:   0.1340450771
+API PD:     0.1340450771
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 3
+Local PD:   0.0525378451
+API PD:     0.0525378451
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 4
+Local PD:   0.0960027332
+API PD:     0.0960027332
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 5
+Local PD:   0.0960027332
+API PD:     0.0960027332
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 6
+Local PD:   0.0557151063
+API PD:     0.0557151063
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 7
+Local PD:   0.0689388071
+API PD:     0.0689388071
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 8
+Local PD:   0.2113105317
+API PD:     0.2113105317
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+Loan 9
+Local PD:   0.2931034483
+API PD:     0.2931034483
+Difference: 0.0000000000
+Decision:   decline
+PASS
+
+Loan 10
+Local PD:   0.0079787234
+API PD:     0.0079787234
+Difference: 0.0000000000
+Decision:   approve
+PASS
+
+All training-serving consistency checks passed.
