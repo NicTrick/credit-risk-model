@@ -83,7 +83,8 @@ def load_accepted(raw: Path, processed: Path, kaggle_handle: str, columns=None, 
             tbl = pa.Table.from_pandas(d, preserve_index=False)
             writer = writer or pq.ParquetWriter(tmp, tbl.schema, compression="zstd")
             writer.write_table(tbl)
-        writer.close(); tmp.replace(cache)
+        writer.close()
+        tmp.replace(cache)
         logger.info("accepted: streamed + cached in %.0fs", time.time()-t)
     return read_columns(cache, columns, rows)
 
@@ -109,7 +110,8 @@ def load_rejected(raw: Path, processed: Path, kaggle_handle: str) -> tuple[pd.Da
         logger.info("rejected: counted, sampled + cached in %.0fs", time.time()-t)
     return pd.read_parquet(cache), pd.read_parquet(cache_m)
 
-mi = lambda s: s.dt.year * 12 + s.dt.month - 1                # month index of a date column
+def mi(s):
+    return s.dt.year * 12 + s.dt.month - 1                # month index of a date column
 
 def add_outcomes(d: pd.DataFrame, epd_months: int) -> pd.DataFrame:
     """The label, and the two clocks every loan carries. Outcome columns: never features."""

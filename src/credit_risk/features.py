@@ -3,6 +3,8 @@ import logging
 import numpy as np
 import pandas as pd
 
+import hashlib
+
 from sklearn.metrics import roc_auc_score
 
 FEAT_NUM = ["loan_amnt", "annual_inc", "dti", "inq_last_6mths", "delinq_2yrs", "mths_since_last_delinq",
@@ -17,8 +19,6 @@ FEAT_NUM = ["loan_amnt", "annual_inc", "dti", "inq_last_6mths", "delinq_2yrs", "
             "total_bc_limit", "total_il_high_credit_limit"]
 FEAT_CAT = ["emp_length", "home_ownership", "purpose"]
 FEATURES = FEAT_NUM + ["fico", "credit_history_m", "loan_to_income"] + FEAT_CAT
-
-import hashlib
 
 WHITELIST_SHA = hashlib.sha256(
     ",".join(FEATURES).encode()

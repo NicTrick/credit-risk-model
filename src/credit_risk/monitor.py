@@ -12,7 +12,8 @@ def vintage_table(d):
 def psi_ref(ref, bins=10):
     """Decile edges and shares of the reference (training vintages), computed once."""
     ref = ref[~np.isnan(ref)]
-    edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1))); edges[0], edges[-1] = -np.inf, np.inf
+    edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1)))
+    edges[0], edges[-1] = -np.inf, np.inf
     return edges, np.histogram(ref, edges)[0] / len(ref) + 1e-6
 
 def psi(ref, cur):
@@ -22,8 +23,10 @@ def psi(ref, cur):
     return float(np.sum((c - r) * np.log(c / r)))
 
 def psi_cat(ref, cur):
-    r = pd.Series(ref).value_counts(normalize=True); c = pd.Series(cur).value_counts(normalize=True)
-    r, c = r.align(c, fill_value=0); r, c = r + 1e-6, c + 1e-6
+    r = pd.Series(ref).value_counts(normalize=True)
+    c = pd.Series(cur).value_counts(normalize=True)
+    r, c = r.align(c, fill_value=0)
+    r, c = r + 1e-6, c + 1e-6
     return float(np.sum((c - r) * np.log(c / r)))
 
 def slice_table(g):

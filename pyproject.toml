@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "credit_risk_model"
-version = "0.3.0"
+version = "0.4.0"
 requires-python = ">=3.11"
 
 dependencies = [
@@ -25,11 +25,23 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.15",
+    "pandera>=0.30",
+    "hypothesis>=6.100"
+]
 
 [project.scripts]
 cr-train = "credit_risk.train:main"
-cr-holdout = "credit_risk.evaluate:main"
+cr-gate = "credit_risk.evaluate:main"
+cr-validate = "credit_risk.validate:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

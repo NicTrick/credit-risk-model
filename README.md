@@ -294,10 +294,10 @@ cache or Kaggle access used by cr-train, run
 
 ```bash
 python -m pip install -e .
-cr-holdout
+cr-gate
 ```
 
-Use `cr-holdout --split random` or `cr-holdout --split holdout` for one run.
+Use `cr-gate --split random` or `cr-gate --split holdout` for one run.
 The command leaves the serving model untouched. See `dairy-things/RD2/task1-splits.txt` for the recorded output.
 
 - Random uses Session 5's seeded 20% draw from 2013–2014, fitting on the remaining 80%.
