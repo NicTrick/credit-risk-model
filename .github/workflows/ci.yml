@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -25,4 +28,12 @@ jobs:
           curl --fail --location --retry 3 --silent --show-error \
             "https://api.kaggle.com/v1/datasets/download/wordsforthewise/lending-club/$file" -o "$file"
           echo "55c16f75120f897683f02e7aabcf080d0e4a20c4832feb1d592cfa941bd62a2d  $file" | sha256sum -c -
+      - name: Start an isolated MLflow server for CI
+        run: |
+          python -m venv /tmp/tracking
+          /tmp/tracking/bin/pip install mlflow==3.17.2
+          MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false /tmp/tracking/bin/mlflow server \
+            --host 127.0.0.1 --workers 1 --backend-store-uri sqlite:////tmp/ci.db \
+            --artifacts-destination /tmp/artifacts > /tmp/mlflow.log 2>&1 &
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:5000/health
       - run: make ci
