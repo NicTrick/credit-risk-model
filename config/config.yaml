@@ -19,7 +19,7 @@ CHARGEOFF_LAG_M: 5                      # months from the last payment to charge
 EPD_MONTHS: 12                          # early-performance proxy: stopped paying within the first 12 months
 COST_OF_FUNDS: 0.04                     # a year, on the average balance outstanding (assumption — task C3)
 SERVICING_FEE: 0.01                     # share of every payment collected (assumption — task C3)
-GATE_MIN_AUC: 0.68                      # CI gate on the frozen holdout (placeholder for the credit committee's number)
+GATE_MIN_AUC: 0.69                      # Updated on 2024-06-05: minimum AUC for the holdout split to be used in task 3 of RD2, see ADR
 CALIBRATION_BAND: [0.90, 1.10]          # predicted ÷ realised defaults on the holdout must fall inside
 EPD_ALERT: 1.15                         # early warning on observed ÷ expected early defaults (placeholder for the committee)
 SIM_FICO_FLOOR: 700                     # Trap 3: a stricter incumbent policy, simulated on the approved loans

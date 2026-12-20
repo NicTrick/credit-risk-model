@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, recall_score, roc_auc_score
 
 from credit_risk.calibrate import calibrate
 from credit_risk.config import get_data_paths, init_directories, load_config
@@ -50,6 +51,46 @@ def load_loans(config):
     loans = add_outcomes(load_accepted(*source, rows=scope.values), epd_months=config["EPD_MONTHS"])
     return loans
 
+def compare_metrics(y_true, probabilities):
+    predictions = (probabilities >= 0.5).astype(int)
+
+    majority_class = np.bincount(y_true.astype(int)).argmax()
+    baseline = np.full_like(y_true, majority_class)
+
+    return {
+        "Accuracy": accuracy_score(y_true, predictions),
+        "Recall": recall_score(y_true, predictions, zero_division=0),
+        "Baseline Accuracy": accuracy_score(y_true, baseline),
+        "Baseline Recall": recall_score(y_true, baseline, zero_division=0),
+        "Baseline AUC": roc_auc_score(y_true, baseline),
+    }
+
+def bootstrap_intervals(y_true, probabilities, seed, n_bootstrap=1000):
+    rng = np.random.default_rng(seed)
+
+    predictions = (probabilities >= 0.5).astype(int)
+    n = len(y_true)
+
+    accuracy = np.empty(n_bootstrap)
+    recall = np.empty(n_bootstrap)
+    auc = np.empty(n_bootstrap)
+
+    for i in range(n_bootstrap):
+        indices = rng.integers(0, n, size=n)
+
+        actual = y_true[indices]
+        predicted = predictions[indices]
+        probs = probabilities[indices]
+
+        accuracy[i] = np.mean(actual == predicted)
+        recall[i] = np.mean(predicted[actual == 1] == 1)
+        auc[i] = roc_auc_score(actual, probs)
+
+    return {
+        "Accuracy": np.percentile(accuracy, [2.5, 97.5]),
+        "Recall": np.nanpercentile(recall, [2.5, 97.5]),
+        "AUC": np.percentile(auc, [2.5, 97.5]),
+    }
 
 def main():
     parser = argparse.ArgumentParser()
@@ -77,6 +118,23 @@ def main():
             _, _, _, probabilities, _ = calibrate(X, y, train, valid, config["SEED"], config["N_JOBS"])
             print(name, "train", train.sum(), "validation", valid.sum(), "test", test.sum(), flush=True)
             result = scores(y[test], probabilities[test])
+
+            # Compare metrics and compute bootstrap intervals for the holdout split to be used in task 3 of RD2
+            if name == "holdout":
+                comparison = compare_metrics(y[test], probabilities[test])
+
+                intervals = bootstrap_intervals(
+                    y[test],
+                    probabilities[test],
+                    config["SEED"]
+                )
+
+                for metric, value in comparison.items():
+                    print(f"{metric}: {value:.6f}")
+
+                for metric, (lower, upper) in intervals.items():
+                    print(f"{metric} 95% CI: [{lower:.6f}, {upper:.6f}]")
+
             for metric, value in result.items():
                 print(f"{metric}: {value:.6f}", flush=True)
 

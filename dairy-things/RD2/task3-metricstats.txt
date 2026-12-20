@@ -1,0 +1,16 @@
+cr-gate --split holdout
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Holdout SHA-256 7cc5b73cecfcd37291e051904c8daf5880b451751148c8cd2669fdc62acd1190
+holdout train 262992 validation 120791 test 162236
+Accuracy: 0.852856
+Recall: 0.004819
+Baseline Accuracy: 0.852912
+Baseline Recall: 0.000000
+Baseline AUC: 0.500000
+Accuracy 95% CI: [0.851026, 0.854638]
+Recall 95% CI: [0.004053, 0.005730]
+AUC 95% CI: [0.694214, 0.700541]
+AUC: 0.697190
+Gini: 0.394379
+predicted ÷ realised: 0.988441
+GATE PASS: holdout AUC 0.697190, minimum 0.680000
