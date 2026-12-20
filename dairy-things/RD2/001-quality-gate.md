@@ -1,4 +1,4 @@
-# ADR 005: Quality Gate Metric and Threshold
+# ADR 001: Quality Gate Metric and Threshold
 
 ## Status
 
