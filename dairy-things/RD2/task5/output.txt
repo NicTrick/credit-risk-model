@@ -1,0 +1,3 @@
+Monitoring run 84985dab33284e65a738e5d4de9bfd96 commit ('e59939fe11ec50024c55868060d43b2270c92f97', 'false')
+🏃 View run monitoring-2013-01-01 at: http://localhost:5000/#/experiments/1/runs/84985dab33284e65a738e5d4de9bfd96
+🧪 View experiment at: http://localhost:5000/#/experiments/1
