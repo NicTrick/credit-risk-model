@@ -9,6 +9,8 @@ SNAPSHOT: "2019-04-01"                  # the extract: the last payment in the f
 TRAIN_START: "2013-01-01"               # train: vintages 2013–2014 (bureau fields complete from 2013)
 TRAIN_END: "2015-01-01"
 VALID_END: "2015-07-01"                 # validation (calibration, cut-off): vintages Jan–Jun 2015
+HOLDOUT_START: "2015-07-01"
+HOLDOUT_SHA256: "7cc5b73cecfcd37291e051904c8daf5880b451751148c8cd2669fdc62acd1190"
 TEST_END: "2016-01-01"                  # test, the frozen CI holdout: Jul–Dec 2015, matured before the snapshot
 STREAM_END: "2019-01-01"                # production stream: vintages 2016–2018, outcomes still arriving
 REFIT_DATE: "2017-07-01"                # Trap 2: a committee refits the model with what it could see that day

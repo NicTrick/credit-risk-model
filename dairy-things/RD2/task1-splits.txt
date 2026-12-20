@@ -1,0 +1,9 @@
+Holdout SHA-256 7cc5b73cecfcd37291e051904c8daf5880b451751148c8cd2669fdc62acd1190
+random train 210393 validation 120791 test 52599
+AUC: 0.685827
+Gini: 0.371654
+predicted ÷ realised: 1.084984
+holdout train 262992 validation 120791 test 162236
+AUC: 0.697190
+Gini: 0.394379
+predicted ÷ realised: 0.988441

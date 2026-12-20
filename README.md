@@ -286,3 +286,21 @@ mean latency, p50 latency and p95 latency.
 
 The Grafana dashboard displays server-side metrics, while the
 traffic script measures end-to-end HTTP latency.
+
+## Entry 2, objective 1 — Session 5 split comparison
+
+From the repository root in the project environment, with the same accepted-loan
+cache or Kaggle access used by cr-train, run
+
+```bash
+python -m pip install -e .
+cr-holdout
+```
+
+Use `cr-holdout --split random` or `cr-holdout --split holdout` for one run.
+The command leaves the serving model untouched. See `dairy-things/RD2/task1-splits.txt` for the recorded output.
+
+- Random uses Session 5's seeded 20% draw from 2013–2014, fitting on the remaining 80%.
+- Forward uses the full 2013–2014 training window and tests on closed 36-month loans issued from 2015-07-01 inclusive to 2016-01-01 exclusive.
+- Both reuse Part B's January–June 2015 isotonic calibration, including the single January loan still marked Current in the source. Calibration therefore postdates the random test rows. The comparison also changes training size, so the gap cannot isolate time drift.
+- The holdout is reconstructed from the accepted-loans data. Before either fit, the command verifies the full SHA-256 of the ordered pandas row hashes of the 57 features plus bad, excluding the index, as in the original notebook. A mismatch stops scoring. Check the source, row order, dtypes and preprocessing before considering any change to the stored digest.

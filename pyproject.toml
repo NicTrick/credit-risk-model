@@ -29,6 +29,7 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 cr-train = "credit_risk.train:main"
+cr-holdout = "credit_risk.evaluate:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
