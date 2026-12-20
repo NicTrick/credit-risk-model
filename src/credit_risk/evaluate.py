@@ -1,4 +1,4 @@
-"""Entry 2, objective 1. Compare splits without replacing the serving model."""
+"""Session 5 quality gate. Exit 1 for low AUC, 2 for a changed holdout, 3 for missing data."""
 import argparse
 import hashlib
 import os
@@ -39,13 +39,7 @@ def splits(loans, config):
     return {"random": (train & ~random_test, valid, random_test), "holdout": (train, valid, test)}
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=["random", "holdout", "both"], default="both")
-    args = parser.parse_args()
-    load_dotenv()
-    config = load_config()
-    set_seed(config["SEED"])
+def load_loans(config):
     raw, processed = get_data_paths(os.getenv("DATASETS_TASKS_DATA", config["DATA_DIR"]))
     init_directories(raw, processed)
     source = raw, processed, config["KAGGLE_HANDLE"]
@@ -54,19 +48,47 @@ def main():
         pd.Timestamp(config["TRAIN_START"]), pd.Timestamp(config["STREAM_END"]), inclusive="left"
     )
     loans = add_outcomes(load_accepted(*source, rows=scope.values), epd_months=config["EPD_MONTHS"])
+    return loans
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=["random", "holdout", "both"], default="holdout")
+    args = parser.parse_args()
+    load_dotenv()
+    config = load_config()
+    set_seed(config["SEED"])
+    try:
+        loans = load_loans(config)
+    except FileNotFoundError as exc:
+        print(f"Missing data: {exc}")
+        raise SystemExit(3) from exc
     X, y = build_features(loans), loans.bad.values
     windows = splits(loans, config)
     actual = fingerprint(X, y, windows["holdout"][2])
     print("Holdout SHA-256", actual, flush=True)
     if actual != config["HOLDOUT_SHA256"]:
-        raise SystemExit("Holdout fingerprint changed. Check the data and preprocessing before scoring.")
+        print("Holdout fingerprint changed. Check the data and preprocessing before scoring.")
+        raise SystemExit(2)
 
+    failed = False
     for name, (train, valid, test) in windows.items():
         if args.split in ("both", name):
             _, _, _, probabilities, _ = calibrate(X, y, train, valid, config["SEED"], config["N_JOBS"])
             print(name, "train", train.sum(), "validation", valid.sum(), "test", test.sum(), flush=True)
-            for metric, value in scores(y[test], probabilities[test]).items():
+            result = scores(y[test], probabilities[test])
+            for metric, value in result.items():
                 print(f"{metric}: {value:.6f}", flush=True)
+
+            auc = result["AUC"]
+            threshold = config["GATE_MIN_AUC"]
+            if not np.isfinite(auc) or auc < threshold:
+                print(f"GATE FAIL: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
+                failed = True
+            else:
+                print(f"GATE PASS: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

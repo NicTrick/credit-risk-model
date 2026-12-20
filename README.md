@@ -294,7 +294,7 @@ cache or Kaggle access used by cr-train, run
 
 ```bash
 python -m pip install -e .
-cr-gate
+cr-gate --split both
 ```
 
 Use `cr-gate --split random` or `cr-gate --split holdout` for one run.
@@ -304,3 +304,34 @@ The command leaves the serving model untouched. See `dairy-things/RD2/task1-spli
 - Forward uses the full 2013–2014 training window and tests on closed 36-month loans issued from 2015-07-01 inclusive to 2016-01-01 exclusive.
 - Both reuse Part B's January–June 2015 isotonic calibration, including the single January loan still marked Current in the source. Calibration therefore postdates the random test rows. The comparison also changes training size, so the gap cannot isolate time drift.
 - The holdout is reconstructed from the accepted-loans data. Before either fit, the command verifies the full SHA-256 of the ordered pandas row hashes of the 57 features plus bad, excluding the index, as in the original notebook. A mismatch stops scoring. Check the source, row order, dtypes and preprocessing before considering any change to the stored digest.
+
+## Entry 2, objective 2 — The pipeline
+
+From the repository root with a Python 3.12 virtual environment activated,
+run `make install`, then `make ci`. To initialise a missing local environment
+file, use `cp -n env.example .env`. Keep your existing data path if configured.
+
+| Target | Session 5 | Purpose |
+| --- | --- | --- |
+| make install | 3.2 | Install pinned dependencies and the editable package |
+| make lint | 3.2 | Check src and tests with Ruff |
+| make test | 3.2 | Run pytest |
+| make validate | 4.1 | Check selected loan fields with Pandera and verify disjoint, ordered windows |
+| make gate | 4.2 | Verify the fingerprint, fit and calibrate the given model and require AUC at least GATE_MIN_AUC |
+| make ci | 3.2 | Run lint, test, validate and gate in order, stopping on failure |
+
+Use `make gate GATE_SPLIT=random` for comparison only. The default is the frozen
+holdout. Use --split both for the original comparison.
+The gate exits with 1 for a failed metric, 2 for a digest mismatch and 3 for
+a missing data file. Make reports recipe failures with its own exit code 2.
+
+### GitHub Actions (Session 5, section 5.1)
+
+The ci workflow runs on pushes and pull requests. The runner downloads and
+checks the public accepted-loans archive because the raw data is excluded from
+Git. Local runs can use the existing Parquet cache. No model is deployed.
+
+To demonstrate a failed gate on a separate branch, temporarily change only
+GATE_MIN_AUC from 0.68 to 0.99, commit and push. Check the Actions log for
+GATE FAIL. Revert that commit and push again. Check for GATE PASS and save
+both run URLs for the diary. The 0.99 value is a deliberate failure test.

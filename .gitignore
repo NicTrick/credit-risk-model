@@ -25,3 +25,5 @@ logs/
 # Build files
 build/
 dist/
+
+.ruff_cache

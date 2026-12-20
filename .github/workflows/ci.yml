@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: make install
+      - run: cp env.example .env
+      - name: Fetch the public LendingClub accepted loans
+        run: |
+          mkdir -p data/raw/lending_club
+          cd data/raw/lending_club
+          file=accepted_2007_to_2018Q4.csv.gz
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://api.kaggle.com/v1/datasets/download/wordsforthewise/lending-club/$file" -o "$file"
+          echo "55c16f75120f897683f02e7aabcf080d0e4a20c4832feb1d592cfa941bd62a2d  $file" | sha256sum -c -
+      - run: make ci
