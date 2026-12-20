@@ -8,3 +8,5 @@ CREATE TABLE predictions (
     decision TEXT NOT NULL,
     model_version TEXT NOT NULL
 );
+
+CREATE DATABASE mlflow;

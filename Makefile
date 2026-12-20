@@ -8,7 +8,7 @@ GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null || echo nogit)
 
 GATE_SPLIT ?= holdout
 
-.PHONY: install lint test validate gate build up version ci
+.PHONY: install lint test validate gate train register champion build up version ci
 .NOTPARALLEL:
 
 install:
@@ -28,12 +28,23 @@ gate:
 	cr-gate --split $(GATE_SPLIT)
 
 build:
-	docker build --build-arg MODEL_VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -t $(IMAGE):$(VERSION)-$(GIT_SHA) .
+	docker build --build-arg APP_VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -t $(IMAGE):$(VERSION)-$(GIT_SHA) .
 
 up:
-	MODEL_VERSION=$(VERSION) docker compose up -d --build
+	APP_VERSION=$(VERSION) docker compose up -d --build
 
 version:
 	@echo $(VERSION)
 
 ci: lint test validate gate
+
+
+train:
+	cr-train
+
+register: train
+	cr-registry register
+
+champion:
+	cr-registry alias champion $(VERSION)
+	docker compose restart api

@@ -1,13 +1,15 @@
 import logging
 import os
-
+import threading
+import time
+from contextlib import asynccontextmanager
 from datetime import date
 
 import joblib
+import mlflow
 import pandas as pd
-
 from dotenv import load_dotenv
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, ConfigDict
 
@@ -22,24 +24,51 @@ setup_logging(os.environ.get("LOG_LEVEL", "INFO"))
 logger = logging.getLogger(__name__)
 
 config = load_config()
-MODEL_PATH = os.environ.get("MODEL_PATH", config["MODEL_PATH"])
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "dev")
-artifact = joblib.load(MODEL_PATH)
+APP_VERSION = os.environ.get("APP_VERSION", "dev")
+# Which model to serve: the registry alias by default, or a local file for working offline.
+MODEL_URI = os.environ.get("MODEL_URI", f"models:/{config['mlflow']['model_name']}@champion")
 
-model = artifact["model"]
-calibrator = artifact["calibrator"]
-pd_cutoff = artifact["pd_cutoff"]
+state = {"model": None, "model_version": None}
 
-if artifact["features"] != FEATURES:
-    raise ValueError("Model feature whitelist does not match")
 
-logger.info("Model loaded from %s", MODEL_PATH)
+def load_model(uri):
+    """Load the model named by uri. A registry alias is resolved to a version, so we know what we serve."""
+    if not uri.startswith("models:/"):
+        return joblib.load(uri), f"file:{uri}"
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", config["mlflow"]["tracking_uri"]))
+    name, alias = uri.removeprefix("models:/").split("@")
+    version = mlflow.MlflowClient().get_model_version_by_alias(name, alias).version
+    loaded = mlflow.pyfunc.load_model(f"models:/{name}/{version}")
+    policy = loaded.metadata.metadata
+    return {"predictor": loaded, "features": policy["features"], "pd_cutoff": policy["pd_cutoff"]}, f"{name}/{version}"
 
-app = FastAPI(title="Credit Risk Model")
+
+def load_until_ready(uri, wait=5):
+    """Runs in the background, so /health answers at once. Keeps trying until the registry answers."""
+    while state["model"] is None:
+        try:
+            artifact, version = load_model(uri)
+            if artifact["features"] != FEATURES:
+                raise ValueError("Model feature whitelist does not match")
+            state["model_version"] = version
+            state["model"] = artifact
+            logger.info("Serving %s (from %s), app version %s", state["model_version"], uri, APP_VERSION)
+        except Exception as err:
+            logger.warning("No model loaded yet, retrying in %d s: %s", wait, err)
+            time.sleep(wait)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    # Alive at once; ready only when a model is loaded. Until then /ready and /predict answer 503.
+    threading.Thread(target=load_until_ready, args=(MODEL_URI,), daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Credit risk model", lifespan=lifespan)
 
 
 class LoanApplication(BaseModel):
-
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     # Application information
@@ -115,6 +144,15 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/ready")
+def ready(response: Response):
+    """Readiness: can it do useful work? Only once a model is loaded."""
+    if state["model"] is None:
+        response.status_code = 503
+        return {"ready": False, "model_version": None}
+    return {"ready": True, "model_version": state["model_version"], "app_version": APP_VERSION}
+
+
 @app.get("/metrics")
 def metrics():
 
@@ -124,16 +162,17 @@ def metrics():
 @app.post("/predict")
 def predict(application: LoanApplication):
 
+    artifact = state["model"]
+    if artifact is None:
+        raise HTTPException(status_code=503, detail="Model is loading")
+    pd_cutoff = artifact["pd_cutoff"]
+    version = state["model_version"]
     with LATENCY.time():
-
         # Convert the application into a DataFrame.
         df = pd.DataFrame([application.model_dump()])
 
         # Match the data types used during training.
-        numeric_columns = FEAT_NUM + [
-            "fico_range_low",
-            "fico_range_high"
-        ]
+        numeric_columns = FEAT_NUM + ["fico_range_low", "fico_range_high"]
 
         df[numeric_columns] = df[numeric_columns].astype("float32")
 
@@ -146,20 +185,26 @@ def predict(application: LoanApplication):
         # Apply the same feature transformations as training.
         X = build_features(df)
 
-        # Generate the raw probability of default.
-        p_raw = model.predict_proba(X)[:, 1]
-
-        # Apply the fitted isotonic calibrator.
-        pd_ = float(calibrator.predict(p_raw)[0])
+        if "predictor" in artifact:
+            pd_ = float(artifact["predictor"].predict(X)[0])
+        else:
+            p_raw = artifact["model"].predict_proba(X)[:, 1]
+            pd_ = float(artifact["calibrator"].predict(p_raw)[0])
 
         # Apply the approval cut-off determined during training.
         decision = "approve" if pd_ <= pd_cutoff else "decline"
 
         logger.info("PD=%.4f | Cut-off=%.4f | Decision=%s", pd_, pd_cutoff, decision)
 
-        save_prediction(application.loan_amnt, pd_, pd_cutoff, decision, MODEL_VERSION)
+        save_prediction(application.loan_amnt, pd_, pd_cutoff, decision, version)
 
     PREDICTIONS.inc()
     INPUTS.observe(application.loan_amnt)
 
-    return {"probability_of_default": pd_, "pd_cutoff": float(pd_cutoff), "decision": decision}
+    return {
+        "probability_of_default": pd_,
+        "pd_cutoff": float(pd_cutoff),
+        "decision": decision,
+        "model_version": version,
+        "app_version": APP_VERSION,
+    }

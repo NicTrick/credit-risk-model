@@ -1,5 +1,8 @@
 """Session 5 quality gate. Exit 1 for low AUC, 2 for a changed holdout, 3 for missing data."""
+
 import argparse
+import mlflow
+from credit_risk import tracking
 import hashlib
 import os
 
@@ -51,6 +54,7 @@ def load_loans(config):
     loans = add_outcomes(load_accepted(*source, rows=scope.values), epd_months=config["EPD_MONTHS"])
     return loans
 
+
 def compare_metrics(y_true, probabilities):
     predictions = (probabilities >= 0.5).astype(int)
 
@@ -64,6 +68,7 @@ def compare_metrics(y_true, probabilities):
         "Baseline Recall": recall_score(y_true, baseline, zero_division=0),
         "Baseline AUC": roc_auc_score(y_true, baseline),
     }
+
 
 def bootstrap_intervals(y_true, probabilities, seed, n_bootstrap=1000):
     rng = np.random.default_rng(seed)
@@ -92,6 +97,7 @@ def bootstrap_intervals(y_true, probabilities, seed, n_bootstrap=1000):
         "AUC": np.percentile(auc, [2.5, 97.5]),
     }
 
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["random", "holdout", "both"], default="holdout")
@@ -115,36 +121,43 @@ def main():
     failed = False
     for name, (train, valid, test) in windows.items():
         if args.split in ("both", name):
-            _, _, _, probabilities, _ = calibrate(X, y, train, valid, config["SEED"], config["N_JOBS"])
-            print(name, "train", train.sum(), "validation", valid.sum(), "test", test.sum(), flush=True)
-            result = scores(y[test], probabilities[test])
+            with tracking.start(config, name, actual):
+                tracking.parameters(config, (train, valid, test))
+                _, _, raw, probabilities, seconds = calibrate(X, y, train, valid, config["SEED"], config["N_JOBS"])
+                print(name, "train", train.sum(), "validation", valid.sum(), "test", test.sum(), flush=True)
+                result = scores(y[test], probabilities[test])
 
-            # Compare metrics and compute bootstrap intervals for the holdout split to be used in task 3 of RD2
-            if name == "holdout":
-                comparison = compare_metrics(y[test], probabilities[test])
-
-                intervals = bootstrap_intervals(
-                    y[test],
-                    probabilities[test],
-                    config["SEED"]
+                tracking.record(
+                    name,
+                    result,
+                    scores(y[test], raw[test]),
+                    compare_metrics(y[test], probabilities[test]),
+                    config["GATE_MIN_AUC"],
+                    seconds,
                 )
+                # Compare metrics and compute bootstrap intervals for the holdout split to be used in task 3 of RD2
+                if name == "holdout":
+                    comparison = compare_metrics(y[test], probabilities[test])
 
-                for metric, value in comparison.items():
-                    print(f"{metric}: {value:.6f}")
+                    intervals = bootstrap_intervals(y[test], probabilities[test], config["SEED"])
 
-                for metric, (lower, upper) in intervals.items():
-                    print(f"{metric} 95% CI: [{lower:.6f}, {upper:.6f}]")
+                    for metric, value in comparison.items():
+                        print(f"{metric}: {value:.6f}")
 
-            for metric, value in result.items():
-                print(f"{metric}: {value:.6f}", flush=True)
+                    for metric, (lower, upper) in intervals.items():
+                        mlflow.log_metrics({f"{metric}_low": lower, f"{metric}_high": upper})
+                        print(f"{metric} 95% CI: [{lower:.6f}, {upper:.6f}]")
 
-            auc = result["AUC"]
-            threshold = config["GATE_MIN_AUC"]
-            if not np.isfinite(auc) or auc < threshold:
-                print(f"GATE FAIL: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
-                failed = True
-            else:
-                print(f"GATE PASS: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
+                for metric, value in result.items():
+                    print(f"{metric}: {value:.6f}", flush=True)
+
+                auc = result["AUC"]
+                threshold = config["GATE_MIN_AUC"]
+                if not np.isfinite(auc) or auc < threshold:
+                    print(f"GATE FAIL: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
+                    failed = True
+                else:
+                    print(f"GATE PASS: {name} AUC {auc:.6f}, minimum {threshold:.6f}")
     if failed:
         raise SystemExit(1)
 

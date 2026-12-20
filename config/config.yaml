@@ -23,3 +23,9 @@ GATE_MIN_AUC: 0.69                      # Updated on 2024-06-05: minimum AUC for
 CALIBRATION_BAND: [0.90, 1.10]          # predicted ÷ realised defaults on the holdout must fall inside
 EPD_ALERT: 1.15                         # early warning on observed ÷ expected early defaults (placeholder for the committee)
 SIM_FICO_FLOOR: 700                     # Trap 3: a stricter incumbent policy, simulated on the approved loans
+
+# MLflow (Session 6). MLFLOW_TRACKING_URI in .env overrides tracking_uri.
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment: "credit_risk"
+  model_name: "credit_risk"

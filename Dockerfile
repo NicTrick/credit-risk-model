@@ -13,12 +13,7 @@ COPY pyproject.toml .
 COPY src ./src
 COPY config ./config
 
-# Copy existing data to avoid downloading it during testing. REMOVE FOR PROJECT.
-COPY data ./data
-
 RUN pip install --no-cache-dir --no-deps .
-
-RUN cr-train
 
 ARG MODEL_VERSION=dev
 ENV MODEL_VERSION=${MODEL_VERSION}
