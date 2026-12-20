@@ -1,0 +1,28 @@
+cr-gate --split both
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Holdout SHA-256 7cc5b73cecfcd37291e051904c8daf5880b451751148c8cd2669fdc62acd1190
+2026/12/20 20:06:44 INFO mlflow.tracking.fluent: Experiment with name 'credit_risk' does not exist. Creating a new experiment.
+random train 210393 validation 120791 test 52599
+MLflow run ff00bbea1b784cb5be54e4b4c986182f random {'AUC': 0.6858268609370837, 'Gini': 0.37165372187416734, 'predicted ÷ realised': np.float64(1.0849838032312007)}
+AUC: 0.685827
+Gini: 0.371654
+predicted ÷ realised: 1.084984
+GATE FAIL: random AUC 0.685827, minimum 0.690000
+🏃 View run random-2013-01-01 at: http://localhost:5000/#/experiments/1/runs/ff00bbea1b784cb5be54e4b4c986182f
+🧪 View experiment at: http://localhost:5000/#/experiments/1
+holdout train 262992 validation 120791 test 162236
+MLflow run 7fd10019c10e44828915996cdd9a6b94 holdout {'AUC': 0.6971897482934301, 'Gini': 0.3943794965868601, 'predicted ÷ realised': np.float64(0.9884414278495477)}
+Accuracy: 0.852856
+Recall: 0.004819
+Baseline Accuracy: 0.852912
+Baseline Recall: 0.000000
+Baseline AUC: 0.500000
+Accuracy 95% CI: [0.851026, 0.854638]
+Recall 95% CI: [0.004053, 0.005730]
+AUC 95% CI: [0.694214, 0.700541]
+AUC: 0.697190
+Gini: 0.394379
+predicted ÷ realised: 0.988441
+GATE PASS: holdout AUC 0.697190, minimum 0.690000
+🏃 View run holdout-2013-01-01 at: http://localhost:5000/#/experiments/1/runs/7fd10019c10e44828915996cdd9a6b94
+🧪 View experiment at: http://localhost:5000/#/experiments/1

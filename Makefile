@@ -46,5 +46,5 @@ register: train
 	cr-registry register
 
 champion:
-	cr-registry alias champion $(VERSION)
+	cr-registry alias champion $(V)
 	docker compose restart api

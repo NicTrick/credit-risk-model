@@ -1,0 +1,87 @@
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-train --train-start 2014-01-01
+2026-12-20 20:14:09,085 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-12-20 20:14:20,949 INFO credit_risk.data: Generated outcome labels for 1534750 loans
+2026-12-20 20:14:23,065 INFO credit_risk.model: Training LightGBM on 162570 samples with 57 features
+2026-12-20 20:14:30,325 INFO credit_risk.model: LightGBM training completed
+2026-12-20 20:14:52,435 INFO credit_risk.calibrate: Calibration completed using 120791 validation loans
+2026-12-20 20:14:52,437 INFO credit_risk.calibrate: Model training took 7.27s
+MLflow run 73da5e594e994ef586e9c5dc79ca2d4d holdout {'AUC': 0.6964317822527322, 'Gini': 0.39286356450546434, 'predicted ÷ realised': np.float64(0.9864793509796359)}
+2026-12-20 20:14:53,228 INFO credit_risk.decide: Loss given default: 0.494
+2026-12-20 20:14:53,229 INFO credit_risk.decide: Average loan lifetime: 2.06 years
+2026-12-20 20:14:53,229 INFO credit_risk.decide: Selected PD cut-off: 0.239
+2026-12-20 20:14:53,229 INFO credit_risk.decide: Validation curve optimal approval share: 84.1%
+2026-12-20 20:14:53,230 INFO credit_risk.decide: Actual validation approval share: 85.8%
+2026-12-20 20:14:53,286 INFO credit_risk.train: Operating point:
+                              loans  approved share  default rate  expected loss $m (PD × LGD × amount)  realised principal loss $m  profit $m
+approve all (LC's book)    162236.0        1.000000      0.147088                            143.487631                  152.104568  23.336901
+model: PD ≤ 23.9%          141551.0        0.872501      0.122557                            105.451582                  108.225433  34.412478
+LC sub-grade, same volume  141551.0        0.872501      0.125990                            113.904829                  108.967400  27.363703
+2026-12-20 20:14:53,307 INFO credit_risk.model: Model saved in models/model.joblib
+🏃 View run holdout-2014-01-01 at: http://localhost:5000/#/experiments/1/runs/73da5e594e994ef586e9c5dc79ca2d4d
+🧪 View experiment at: http://localhost:5000/#/experiments/1
+
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-registry register
+2026-12-20 20:15:10,505 INFO credit_risk.config: Config loaded from config/config.yaml
+Successfully registered model 'credit_risk'.
+2026/12/20 20:15:10 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: credit_risk, version 1
+Created version '1' of model 'credit_risk'.
+2026-12-20 20:15:10,856 INFO credit_risk.registry: Registered run 73da5e594e994ef586e9c5dc79ca2d4d as credit_risk version 1
+
+
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-train --train-start 2013-07-01
+2026-12-20 20:15:33,306 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-12-20 20:15:43,300 INFO credit_risk.data: Generated outcome labels for 1534750 loans
+2026-12-20 20:15:45,931 INFO credit_risk.model: Training LightGBM on 221868 samples with 57 features
+2026-12-20 20:15:55,759 INFO credit_risk.model: LightGBM training completed
+2026-12-20 20:16:18,046 INFO credit_risk.calibrate: Calibration completed using 120791 validation loans
+2026-12-20 20:16:18,047 INFO credit_risk.calibrate: Model training took 9.84s
+MLflow run 6e5e69b9f2ea40f892d8f18ca712b5e8 holdout {'AUC': 0.6970804941876442, 'Gini': 0.39416098837528835, 'predicted ÷ realised': np.float64(0.9875514429399853)}
+2026-12-20 20:16:18,728 INFO credit_risk.decide: Loss given default: 0.496
+2026-12-20 20:16:18,728 INFO credit_risk.decide: Average loan lifetime: 2.07 years
+2026-12-20 20:16:18,728 INFO credit_risk.decide: Selected PD cut-off: 0.242
+2026-12-20 20:16:18,728 INFO credit_risk.decide: Validation curve optimal approval share: 84.0%
+2026-12-20 20:16:18,729 INFO credit_risk.decide: Actual validation approval share: 84.8%
+2026-12-20 20:16:18,752 INFO credit_risk.train: Operating point:
+                              loans  approved share  default rate  expected loss $m (PD × LGD × amount)  realised principal loss $m  profit $m
+approve all (LC's book)    162236.0        1.000000      0.147088                            143.434042                  152.104568  23.336901
+model: PD ≤ 24.2%          139818.0        0.861819      0.120929                            103.408519                  105.728867  34.814038
+LC sub-grade, same volume  139818.0        0.861819      0.124669                            111.550222                  106.318176  27.069245
+2026-12-20 20:16:18,769 INFO credit_risk.model: Model saved in models/model.joblib
+🏃 View run holdout-2013-07-01 at: http://localhost:5000/#/experiments/1/runs/6e5e69b9f2ea40f892d8f18ca712b5e8
+🧪 View experiment at: http://localhost:5000/#/experiments/1
+
+
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-train --train-start 2013-01-01
+2026-12-20 20:16:37,803 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-12-20 20:16:46,693 INFO credit_risk.data: Generated outcome labels for 1534750 loans
+2026-12-20 20:16:49,553 INFO credit_risk.model: Training LightGBM on 262992 samples with 57 features
+2026-12-20 20:17:00,888 INFO credit_risk.model: LightGBM training completed
+2026-12-20 20:17:22,698 INFO credit_risk.calibrate: Calibration completed using 120791 validation loans
+2026-12-20 20:17:22,698 INFO credit_risk.calibrate: Model training took 11.35s
+MLflow run 3b189e6280da49549719e067f62948e9 holdout {'AUC': 0.6971897482934301, 'Gini': 0.3943794965868601, 'predicted ÷ realised': np.float64(0.9884414278495477)}
+2026-12-20 20:17:23,351 INFO credit_risk.decide: Loss given default: 0.498
+2026-12-20 20:17:23,351 INFO credit_risk.decide: Average loan lifetime: 2.09 years
+2026-12-20 20:17:23,351 INFO credit_risk.decide: Selected PD cut-off: 0.249
+2026-12-20 20:17:23,351 INFO credit_risk.decide: Validation curve optimal approval share: 84.6%
+2026-12-20 20:17:23,352 INFO credit_risk.decide: Actual validation approval share: 88.4%
+2026-12-20 20:17:23,375 INFO credit_risk.train: Operating point:
+                              loans  approved share  default rate  expected loss $m (PD × LGD × amount)  realised principal loss $m  profit $m
+approve all (LC's book)    162236.0        1.000000      0.147088                            144.200563                  152.104568  23.336901
+model: PD ≤ 24.9%          145342.0        0.895868      0.125834                            112.148422                  114.609200  33.918095
+LC sub-grade, same volume  145342.0        0.895868      0.129061                            119.004578                  115.472145  27.220532
+2026-12-20 20:17:23,392 INFO credit_risk.model: Model saved in models/model.joblib
+🏃 View run holdout-2013-01-01 at: http://localhost:5000/#/experiments/1/runs/3b189e6280da49549719e067f62948e9
+🧪 View experiment at: http://localhost:5000/#/experiments/1
+
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-registry register
+2026-12-20 20:17:41,737 INFO credit_risk.config: Config loaded from config/config.yaml
+Registered model 'credit_risk' already exists. Creating a new version of this model...
+2026/12/20 20:17:41 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: credit_risk, version 2
+Created version '2' of model 'credit_risk'.
+2026-12-20 20:17:42,081 INFO credit_risk.registry: Registered run 3b189e6280da49549719e067f62948e9 as credit_risk version 2
+
+
+(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ cr-registry show
+2026-12-20 20:17:55,973 INFO credit_risk.config: Config loaded from config/config.yaml
+version   1  AUC 0.696  train_start 2014-01-01  
+version   2  AUC 0.697  train_start 2013-01-01  

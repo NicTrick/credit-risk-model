@@ -1,0 +1,42 @@
+curl localhost:8888/ready
+{"ready":true,"model_version":"credit_risk/2","app_version":"0.5.0"}
+
+curl -X POST localhost:8888/predict -H "Content-Type: application/json" --data-binary @dairy-things/RD2/example-loan.json
+{"probability_of_default":0.07532113662903855,"pd_cutoff":0.24881291547958206,"decision":"approve","model_version":"credit_risk/2","app_version":"0.5.0"}
+
+
+make champion V=1
+cr-registry alias champion 1
+2026-12-20 20:34:23,656 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-12-20 20:34:23,954 INFO credit_risk.registry: credit_risk@champion -> version 1
+docker compose restart api
+[+] restart 0/1
+ ⠏ Container cr-api Restarting - 2.0s
+
+cr-registry show
+2026-12-20 20:34:46,515 INFO credit_risk.config: Config loaded from config/config.yaml
+version   1  AUC 0.696  train_start 2014-01-01  challenger champion
+version   2  AUC 0.697  train_start 2013-01-01  
+
+curl localhost:8888/ready
+{"ready":true,"model_version":"credit_risk/1","app_version":"0.5.0"}
+
+curl curl -X POST localhost:8888/predict -H "Content-Type: application/json" --data-binary @dairy-things/RD2/example-loan.json
+{"probability_of_default":0.09530853761622993,"pd_cutoff":0.23937120400142908,"decision":"approve","model_version":"credit_risk/1","app_version":"0.5.0"}
+
+
+make champion V=2
+cr-registry alias champion 2
+2026-12-20 20:36:39,588 INFO credit_risk.config: Config loaded from config/config.yaml
+2026-12-20 20:36:39,832 INFO credit_risk.registry: credit_risk@champion -> version 2
+docker compose restart api
+[+] restart 0/1
+ ⠧ Container cr-api Restarting                                                                                                                             1.7s
+
+curl localhost:8888/ready
+{"ready":true,"model_version":"credit_risk/2","app_version":"0.5.0"}(.venv) nicamilleri@LAPTOP-2RL2IC96:~/projects/Enterprise-Diary/credit_risk_vintages$ 
+
+cr-registry show
+2026-12-20 20:47:05,737 INFO credit_risk.config: Config loaded from config/config.yaml
+version   1  AUC 0.696  train_start 2014-01-01  challenger
+version   2  AUC 0.697  train_start 2013-01-01  champion
