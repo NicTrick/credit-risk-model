@@ -1,0 +1,2 @@
+Pass URL: https://github.com/NicTrick/credit-risk-model/actions/runs/50653793606
+Fail URL: https://github.com/NicTrick/credit-risk-model/actions/runs/50654165747
