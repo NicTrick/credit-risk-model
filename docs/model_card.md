@@ -18,6 +18,8 @@ Holdout ROC-AUC was **0.6972**, above the **0.69** release threshold and the con
 
 Only funded loans have observable repayment outcomes. Performance on rejected applicants and 60-month loans is unknown. A high score could exclude a borrower who would repay. A low score could still lead to a loss. Aggregate results do not establish fairness across borrower groups.
 
+Incorrectly approving high-risk applicants may increase financial losses, while incorrectly rejecting creditworthy applicants may reduce revenue and customer acquisition. Management should therefore consider both risks when determining an acceptable lending threshold.
+
 ## Monitoring
 
 Each quarter, compare FICO, debt-to-income ratio and loan purpose with the 2013–2014 training distributions. Investigate any population stability index (PSI) above 0.10. Check data quality and changes in lending policy. FICO PSI peaked at 0.182 in 2018 Q1, when too few outcomes were available to assess performance.
